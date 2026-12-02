@@ -1,17 +1,17 @@
 # Friday
 
-Friday 是一个面向手机浏览器的个人任务与长期信息管理原型。项目使用 React、TypeScript 和 Vite 构建，采用暗色半透明玻璃界面，当前所有数据均保存在浏览器的 `localStorage` 中。
+Friday 是一个面向手机浏览器的个人任务与长期信息管理原型，使用 React 19、TypeScript 和 Vite 构建，采用暗色半透明玻璃界面。本地通过 Dexie（IndexedDB）缓存任务与长期资料，并接入 Supabase 实现跨设备数据同步。
 
 ## 1. 项目解决什么问题
 
 日常任务与长期资料通常分散在不同应用中：当天需要执行的事项缺少清晰的时间视图，而项目、旅行计划、灵感和学习资料又容易沉没在普通列表里。
 
-Friday 将两类信息放进同一个本地 Web 应用：
+Friday 将两类信息放进同一个 Web 应用：
 
 - **Home** 用于查看和管理某一天需要执行的任务。
 - **Archive / Life Hub** 用于保存项目、旅行、想法、学习和媒体等长期信息。
 
-当前版本适合在电脑和同一 WiFi 下的手机浏览器中进行交互与视觉测试。它不依赖后端，也不会把任务或 Archive 内容上传到云端。
+当前版本适合在电脑和同一 WiFi 下的手机浏览器中进行交互与视觉测试。
 
 ## 2. 主要功能
 
@@ -44,19 +44,19 @@ Friday 将两类信息放进同一个本地 Web 应用：
 - 底部文字输入可将新内容保存到当前文件夹。
 - Archive 页面没有 Pause 按钮。
 
-### 本地数据持久化
+### 数据存储与跨端同步
 
-- Tasks 使用 `friday.tasks.v1` 保存到 `localStorage`。
-- Archive 使用 `friday.archive.v1` 保存到 `localStorage`。
-- 页面刷新或重新打开浏览器后，数据仍会保留。
-- 数据访问通过独立 Repository 层完成，后续可以迁移到 Supabase 或其他后端。
+- 本地使用 Dexie（IndexedDB）作为缓存，任务和 Archive 数据在断网时仍可读写。
+- 接入 Supabase 进行跨设备同步，数据表覆盖任务（tasks）、Archive 文件夹（archive_folders）与条目（archive_items）。
+- 删除通过墓碑（tombstones）记录同步；本地会记录已知云端 ID，避免另一台设备离线删除后，本地把已删除条目重新上传（复活问题）。
+- 同步出现软错误（表不存在、权限或 schema 缓存问题）时回退到本地缓存，不阻断当前使用。
 
 ### 当前原型限制
 
-- 尚未接入后端、账号系统或云同步。
 - 尚未加入 AI 任务理解、自动分类或智能排程。
 - 语音按钮目前演示 Listening、取消和完成流程，并使用预设示例内容创建数据；它还没有接入麦克风录音或真实语音转写。
 - 时间选择器的 wheel 区域目前是视觉预览，实际时间通过浏览器原生 `time` 输入控件修改。
+- （待确认）Supabase 同步的账号 / 登录范围、哪些数据真正上云，以及生产可用性，以本地实际运行情况为准。
 
 ## 3. 安装方法
 
@@ -157,7 +157,7 @@ npm run build
 }
 ```
 
-输出结果：任务立即出现在 2026-09-12 的 Home 卡片堆栈和 Daily Schedule 中，并写入浏览器 `localStorage`。
+输出结果：任务立即出现在 2026-09-12 的 Home 卡片堆栈和 Daily Schedule 中，并写入本地缓存（Dexie / IndexedDB）。
 
 ### 示例二：创建 Flexible 任务
 
@@ -201,7 +201,7 @@ npm run build
 }
 ```
 
-输出结果：内容出现在 Projects 文件夹详情顶部，并写入浏览器 `localStorage`。
+输出结果：内容出现在 Projects 文件夹详情顶部，并写入本地缓存（Dexie / IndexedDB）。
 
 ### 示例四：当前语音原型
 
